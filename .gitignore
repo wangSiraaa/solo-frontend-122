@@ -1,0 +1,12 @@
+# 本仓为“仅源码 + 依赖清单”的零依赖工程，以下产物一律不得进入仓内
+node_modules/
+*.log
+npm-debug.log*
+coverage/
+.nyc_output/
+dist/
+build/
+.tmp/
+tmp/
+*.tmp
+.DS_Store

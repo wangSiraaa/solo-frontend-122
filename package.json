@@ -1,0 +1,22 @@
+{
+  "name": "hd-batch-warehouse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "华东医药药仓批号即时联想查验端 + 冷链出库复核服务（单机自托管，零运行时依赖）",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node scripts/qa/run-all.mjs",
+    "check": "node scripts/qa/check-syntax.mjs",
+    "qa:interaction": "node --expose-gc scripts/qa/qa-interaction.mjs",
+    "qa:review": "node scripts/qa/qa-review.mjs",
+    "qa:frontend": "node --expose-gc scripts/qa/qa-frontend.mjs",
+    "qa:browser": "node scripts/qa/browser-check.mjs"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

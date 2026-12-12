@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light" />
+  <title>华东医药 · 药仓批号查验与出库复核台</title>
+  <link rel="stylesheet" href="./assets/app.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f6b5c'/%3E%3Cpath d='M16 7v18M7 16h18' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">华</span>
+      <div class="brand-text">
+        <strong>华东医药 · 大仓作业台</strong>
+        <small>药批批号即时查验 / 冷链出库复核 · 单机自托管</small>
+      </div>
+    </div>
+    <div class="topbar-meta">
+      <span id="clock" class="clock">--:--:--</span>
+      <span class="env-pill" id="latency-pill" title="查验链路延迟画像">链路：快速</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="作业视图">
+    <button class="tab is-active" role="tab" id="tab-overview" data-tab="overview" aria-controls="panel-overview" aria-selected="true">
+      <span class="tab-ico">◈</span> 当日待检波次
+    </button>
+    <button class="tab" role="tab" id="tab-lookup" data-tab="lookup" aria-controls="panel-lookup" aria-selected="false">
+      <span class="tab-ico">⌕</span> 批号查验
+    </button>
+    <button class="tab" role="tab" id="tab-review" data-tab="review" aria-controls="panel-review" aria-selected="false">
+      <span class="tab-ico">✓</span> 出库复核
+    </button>
+  </nav>
+
+  <main class="stage">
+    <!-- 冷启首屏：只展当日待检波次概览（数据来自 /api/overview） -->
+    <section class="panel is-active" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="overview-head">
+        <div>
+          <h1>当日待检波次概览</h1>
+          <p class="sub" id="overview-day">正在装载当日波次账表…</p>
+        </div>
+        <button class="btn btn-ghost" id="overview-refresh" type="button">↻ 刷新概览</button>
+      </div>
+
+      <div class="stat-grid" id="overview-stats" aria-live="polite">
+        <div class="stat-card skeleton"><span class="stat-label">当日待检药箱</span><strong class="stat-value">—</strong></div>
+        <div class="stat-card skeleton"><span class="stat-label">冷链待检</span><strong class="stat-value">—</strong></div>
+        <div class="stat-card skeleton"><span class="stat-label">在跑波次</span><strong class="stat-value">—</strong></div>
+        <div class="stat-card skeleton"><span class="stat-label">复核通道余量</span><strong class="stat-value">—</strong></div>
+      </div>
+
+      <div class="gate-strip" id="gate-strip" aria-live="polite">
+        <div class="gate-state" id="gate-state">总闸状态读取中…</div>
+        <div class="channel-bar" aria-hidden="true"><i id="channel-bar-fill"></i></div>
+        <div class="channel-text" id="channel-text">当日复核通道 —/—</div>
+      </div>
+
+      <h2 class="section-title">波次卡片</h2>
+      <div class="wave-grid" id="wave-grid">
+        <div class="wave-card skeleton-card">波次账表启航生成中…</div>
+      </div>
+
+      <h2 class="section-title">今日定稿核验单 <span class="title-hint">（点击「批号查验」可联想长串批号；点击「出库复核」可凭修订号续签）</span></h2>
+      <div class="sheet-table-wrap">
+        <table class="sheet-table" id="overview-sheets">
+          <thead>
+            <tr><th>核验单号</th><th>药批号</th><th>货品码</th><th>药品</th><th>冷链</th><th>修订</th><th>复核员</th></tr>
+          </thead>
+          <tbody><tr><td colspan="7" class="muted">装载中…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 点选「批号查验」后才动态加载 assets/lookup.js 联想引擎 -->
+    <section class="panel" id="panel-lookup" role="tabpanel" aria-labelledby="tab-lookup" hidden>
+      <div class="lookup-layout">
+        <div class="lookup-main">
+          <h1>药批批号即时联想查验</h1>
+          <p class="sub">支持扫码枪连扫或疾打 14 位生产批号；微窗并单、递增号防乱序反盖，断链静默收敛。</p>
+          <div id="lookup-mount" class="lookup-mount"></div>
+        </div>
+        <aside class="lookup-side" id="lookup-side">
+          <div class="hint-card">
+            <h3>四条硬杠</h3>
+            <ol>
+              <li>迟归旧包不得反覆当前输入指向的列表；</li>
+              <li>下拉候选与输入逐字对口，清零/退格即清空；</li>
+              <li>连击并单、在途恒一，发包频度收敛；</li>
+              <li>取消与超限失效静默吞并，不弹错、不阻后续。</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 出库复核控制台：同样按需动态加载 -->
+    <section class="panel" id="panel-review" role="tabpanel" aria-labelledby="tab-review" hidden>
+      <div id="review-mount" class="review-mount"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>华东医药大仓 · 单机自托管查验/复核服务</span>
+    <span id="footer-status">engine: cold</span>
+  </footer>
+
+  <!-- 冷启唯一脚本：极轻外壳，不含联想引擎；引擎在点击查验栏时 import() 动态载入 -->
+  <script type="module" src="./assets/shell.js"></script>
+</body>
+</html>
